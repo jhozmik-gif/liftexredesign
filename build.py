@@ -58,7 +58,7 @@ def photo_gallery(slug):
 def cards(products):
     markup = []
     for slug, name, _, desc, specs, _ in products:
-        markup.append(f'''<article class="card"><a class="card-image" href="@BASE@produkty/{slug}/" aria-label="{name}">{photo(PHOTOS[slug][0])}</a>
+        markup.append(f'''<article class="card" data-reveal><a class="card-image" href="@BASE@produkty/{slug}/" aria-label="{name}">{photo(PHOTOS[slug][0])}</a>
 <div class="card-copy"><h3><a href="@BASE@produkty/{slug}/">{name}</a></h3><p>{desc}</p><small>{specs[0][0]} · {specs[0][1]}</small>
 <div class="card-actions"><a href="@BASE@produkty/{slug}/">Detail produktu<span class="sr"> – {name}</span></a><a href="@BASE@poptavka/?produkt={slug}">Poptat<span class="sr"> – {name}</span></a></div></div></article>''')
     return '<div class="cards">' + ''.join(markup) + '</div>'
@@ -79,7 +79,7 @@ def visualization():
 <g id="deck" class="part-selected"><rect x="95" y="100" width="350" height="22" rx="2"/></g>
 <g id="arms"><line id="arm-a" x1="147" y1="252" x2="397" y2="124"/><line id="arm-b" x1="397" y1="252" x2="147" y2="124"/><circle id="pivot" cx="272" cy="188" r="8"/></g>
 <g id="base"><rect x="95" y="250" width="350" height="21" rx="2"/></g></svg>
-<div class="range-control"><label for="height">Poloha stolu</label><input id="height" type="range" min="0" max="100" value="65" aria-valuetext="65 % rozsahu modelu"></div><figcaption>Ilustrační schéma bez technického měřítka</figcaption></figure></div></section>'''
+<div class="range-control"><label for="height">Poloha stolu</label><input id="height" type="range" min="0" max="100" value="65" aria-valuetext="65 % rozsahu modelu"></div><button class="lift-demo" type="button" aria-controls="lift" hidden>Přehrát zdvih</button><figcaption>Ilustrační schéma bez technického měřítka</figcaption></figure></div></section>'''
 
 PROCESS = [
     ('Zadání','Upřesnění nákladu, výškových úrovní a prostoru pro instalaci.'),
@@ -98,10 +98,10 @@ def process():
         f'<li data-reveal><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><h3>{name}</h3><p>{desc}</p></li>'
         for (name, desc), icon in zip(PROCESS, icons)
     )
-    return '<section class="section light"><div class="shell"><div data-reveal><p class="eyebrow">Zakázková výroba</p><h2>Od prvního návrhu až po realizaci</h2></div><ol class="timeline">' + steps + '</ol></div></section>'
+    return '<section class="section light"><div class="shell"><div data-reveal><p class="eyebrow">Zakázková výroba</p><h2>Od prvního návrhu až po realizaci</h2></div><ol class="timeline" data-reveal>' + steps + '</ol></div></section>'
 
 def homepage():
-    return '''<section class="hero"><picture><source media="(max-width: 650px)" srcset="@BASE@assets/hero-mobile.webp"><img src="@BASE@assets/hero.webp" alt="" fetchpriority="high" width="1024" height="576"></picture><div class="hero-shade"></div><div class="hero-lines" aria-hidden="true"></div><div class="shell hero-copy"><p class="eyebrow">Zvedací technika na míru</p><h1>Zvedáme vaše<br><em>možnosti.</em></h1><p class="hero-description">Navrhujeme a vyrábíme zvedací plošiny, nákladní výtahy a manipulační techniku přesně podle vašich potřeb.</p><div class="actions"><a class="button" href="@BASE@poptavka/">Poptat řešení na míru</a><a class="button outline" href="@BASE@produkty/">Prohlédnout produkty</a></div></div><div class="shell hero-note"><span>Neoficiální ukázka redesignu</span><span>Nůžková plošina · realizace LIFTEX PRO</span></div></section>
+    return '''<section class="hero"><picture><source media="(max-width: 650px)" srcset="@BASE@assets/hero-mobile.webp"><img src="@BASE@assets/hero.webp" alt="" fetchpriority="high" width="1024" height="576"></picture><div class="hero-shade"></div><div class="hero-lines" aria-hidden="true"></div><div class="shell hero-copy"><p class="eyebrow">Zvedací technika na míru</p><h1><span class="hero-line"><span>Zvedáme vaše</span></span><span class="hero-line"><em>možnosti.</em></span></h1><p class="hero-description">Navrhujeme a vyrábíme zvedací plošiny, nákladní výtahy a manipulační techniku přesně podle vašich potřeb.</p><div class="actions"><a class="button" href="@BASE@poptavka/">Poptat řešení na míru</a><a class="button outline" href="@BASE@produkty/">Prohlédnout produkty</a></div></div><div class="shell hero-note"><span>Neoficiální ukázka redesignu</span><span>Nůžková plošina · realizace LIFTEX PRO</span></div></section>
 <div class="trust"><div class="shell"><div><strong>Od roku 1999</strong><span>Kořeny odborné praxe</span></div><div><strong>Ostrava</strong><span>Výrobní zázemí</span></div><div><strong>Výroba na míru</strong><span>Návrh, výroba a montáž</span></div><div><strong>Česko · Slovensko · Polsko</strong><span>Trhy, které firma uvádí</span></div></div></div>''' + catalog() + visualization() + process() + '''
 <section class="section light references-strip"><div class="shell section-title" data-reveal><div><p class="eyebrow">Reference</p><h2>Naše realizace v praxi</h2><p>Prohlédněte si fotografie skutečných instalací a zakázkové výroby.</p></div><a class="button dark-outline" href="@BASE@realizace/">Přehled realizací</a></div></section>''' + cta()
 
@@ -117,7 +117,7 @@ def product(p):
 
 def references():
     filters = '<button type="button" data-filter="all" aria-pressed="true">Všechny obory</button>' + ''.join(f'<button type="button" data-filter="{slug}" aria-pressed="false">{short}</button>' for slug, _, short, *_ in PRODUCTS)
-    galleries = ''.join(f'''<article class="reference-card" data-category="{slug}">{photo_button(PHOTOS[slug][0])}
+    galleries = ''.join(f'''<article class="reference-card" data-reveal data-category="{slug}">{photo_button(PHOTOS[slug][0])}
 <div class="card-copy"><h2>{name}</h2><a href="@BASE@realizace/{slug}/">Prohlédnout galerii<span class="sr"> – {name}</span></a><a href="@BASE@produkty/{slug}/">Související produkt<span class="sr"> – {name}</span></a></div></article>''' for slug, name, *_ in PRODUCTS)
     return intro('Naše realizace v praxi','Fotografie skutečných instalací a zakázkové výroby z galerií LIFTEX PRO.') + f'<section class="section light"><div class="shell"><div class="point-buttons filters" role="group" aria-label="Filtrovat realizace">{filters}</div><p id="filter-status" class="sr" aria-live="polite"></p><div class="cards">{galleries}</div></div></section>'
 

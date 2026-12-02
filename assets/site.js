@@ -36,8 +36,7 @@ if (slider) {
   const arms = [...document.querySelectorAll('#arms line')];
   const deck = document.querySelector('#deck rect');
   const pivot = document.querySelector('#pivot');
-  function moveLift() {
-    const value = Number(slider.value);
+  function moveLift(value) {
     const y = 206 - 163 * value / 100;
     const rise = 252 - (y + 22);
     const halfSpan = Math.sqrt(290 ** 2 - rise ** 2) / 2;
@@ -50,10 +49,49 @@ if (slider) {
       arm.setAttribute('x2', 270 + offset);
       arm.setAttribute('y2', y + 22);
     }
-    slider.setAttribute('aria-valuetext', value + ' % rozsahu modelu');
   }
-  slider.addEventListener('input', moveLift);
-  moveLift();
+  const demo = document.querySelector('.lift-demo');
+  let liftFrame = 0;
+  function setLift(value) {
+    slider.value = Math.round(value);
+    slider.setAttribute('aria-valuetext', slider.value + ' % rozsahu modelu');
+    moveLift(value);
+  }
+  function stopDemo() {
+    cancelAnimationFrame(liftFrame);
+    liftFrame = 0;
+    demo.textContent = 'Přehrát zdvih';
+  }
+  slider.addEventListener('input', () => {
+    stopDemo();
+    setLift(Number(slider.value));
+  });
+  motionOff.addEventListener('change', stopDemo);
+  demo.addEventListener('click', () => {
+    if (liftFrame) {
+      stopDemo();
+      return;
+    }
+    const start = Number(slider.value);
+    const target = start >= 98 ? 0 : 100;
+    if (motionOff.matches) {
+      setLift(target);
+      return;
+    }
+    const started = performance.now();
+    const duration = 550 + Math.abs(target - start) * 9;
+    demo.textContent = 'Zastavit zdvih';
+    function advance(now) {
+      const elapsed = Math.min(1, (now - started) / duration);
+      const eased = elapsed * elapsed * (3 - 2 * elapsed);
+      setLift(start + (target - start) * eased);
+      if (elapsed < 1) liftFrame = requestAnimationFrame(advance);
+      else stopDemo();
+    }
+    liftFrame = requestAnimationFrame(advance);
+  });
+  demo.hidden = false;
+  setLift(Number(slider.value));
   const partInfo = {
     deck: 'Stůl nese přepravovaný materiál a mění výšku spolu s rameny.',
     arms: 'Křížená ramena se otáčejí kolem středového čepu a vedou stůl při zdvihu.',
@@ -81,7 +119,18 @@ for (const filter of filters) {
     let visible = 0;
     for (const item of categories) {
       item.hidden = category !== 'all' && item.dataset.category !== category;
-      if (!item.hidden) visible++;
+      if (!item.hidden) {
+        item.classList.add('revealed');
+        if (!motionOff.matches) {
+          item.getAnimations().filter(animation => animation.id === 'filter').forEach(animation => animation.cancel());
+          const animation = item.animate(
+            [{ opacity: .65, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+            { duration: 300, delay: Math.min(visible, 2) * 45, easing: 'cubic-bezier(.2,.7,.2,1)' },
+          );
+          animation.id = 'filter';
+        }
+        visible++;
+      }
     }
     document.querySelector('#filter-status').textContent = 'Počet zobrazených galerií: ' + visible;
   });
@@ -171,9 +220,12 @@ if ('IntersectionObserver' in window && !motionOff.matches) {
       entry.target.classList.add('revealed');
       observer.unobserve(entry.target);
     }
-  }, { threshold: .12 });
+  }, { threshold: .08 });
   for (const element of document.querySelectorAll('[data-reveal]')) {
-    if (element.getBoundingClientRect().top < innerHeight) continue;
+    if (element.getBoundingClientRect().top < innerHeight) {
+      element.classList.add('revealed');
+      continue;
+    }
     element.classList.add('reveal-ready');
     reveals.observe(element);
   }
