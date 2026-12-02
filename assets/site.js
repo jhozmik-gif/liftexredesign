@@ -163,3 +163,18 @@ if (form) {
   }
   form.hidden = false;
 }
+
+if ('IntersectionObserver' in window && !motionOff.matches) {
+  const reveals = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('revealed');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: .12 });
+  for (const element of document.querySelectorAll('[data-reveal]')) {
+    if (element.getBoundingClientRect().top < innerHeight) continue;
+    element.classList.add('reveal-ready');
+    reveals.observe(element);
+  }
+}

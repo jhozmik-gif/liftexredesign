@@ -51,17 +51,18 @@ def cards(products):
     return '<div class="cards">' + ''.join(markup) + '</div>'
 
 def catalog(title='Technika pro váš provoz', heading='h2'):
-    return f'<section class="section light"><div class="shell"><div class="section-title"><div><p class="eyebrow">Produktové portfolio</p><{heading}>{title}</{heading}></div><p>Od zvedacích stolů po nákladní výtahy. Prohlédněte si jednotlivé typy zařízení a jejich použití.</p></div>{cards(PRODUCTS)}</div></section>'
+    return f'<section class="section light"><div class="shell"><div class="section-title" data-reveal><div><p class="eyebrow">Produktové portfolio</p><{heading}>{title}</{heading}></div><p>Od zvedacích stolů po nákladní výtahy. Prohlédněte si jednotlivé typy zařízení a jejich použití.</p></div>{cards(PRODUCTS)}</div></section>'
 
 def cta():
     return '<section class="cta-band"><div class="shell"><h2>Jaký náklad potřebujete zvedat?</h2><a class="button" href="@BASE@poptavka/">Vyzkoušet poptávku</a></div></section>'
 
 def visualization():
     return '''<section class="section diagram-section grid-bg"><div class="shell diagram-layout">
-<div><p class="eyebrow">Princip zdvihu</p><h2>Jak pracuje<br>nůžková plošina</h2><p>Posuvníkem změňte polohu stolu. Vyberte některou ze součástí a zobrazte její úlohu.</p><div class="point-buttons" aria-label="Součásti plošiny"><button type="button" data-part="deck" aria-pressed="true">Stůl</button><button type="button" data-part="arms" aria-pressed="false">Ramena</button><button type="button" data-part="base" aria-pressed="false">Základna</button></div><p id="part-info" aria-live="polite">Stůl nese přepravovaný materiál a mění výšku spolu s rameny.</p></div>
-<figure class="diagram"><svg id="lift" viewBox="0 0 540 310" role="img" aria-labelledby="lift-title">
+<div data-reveal><p class="eyebrow">Princip zdvihu</p><h2>Jak pracuje<br>nůžková plošina</h2><p>Posuvníkem změňte polohu stolu. Vyberte některou ze součástí a zobrazte její úlohu.</p><div class="point-buttons" aria-label="Součásti plošiny"><button type="button" data-part="deck" aria-pressed="true">Stůl</button><button type="button" data-part="arms" aria-pressed="false">Ramena</button><button type="button" data-part="base" aria-pressed="false">Základna</button></div><p id="part-info" aria-live="polite">Stůl nese přepravovaný materiál a mění výšku spolu s rameny.</p></div>
+<figure class="diagram" data-reveal><svg id="lift" viewBox="0 0 540 310" role="img" aria-labelledby="lift-title">
 <title id="lift-title">Schéma stolu na křížených ramenech</title>
 <path class="guide" d="M66 45v218m405-218v218M42 100h452M42 260h452M58 46h16m389 0h16M58 261h16m389 0h16"/>
+<path class="diagram-ruler" d="M488 54v190m-5-185 5-5 5 5m-10 180 5 5 5-5m-8-145h6m-6 55h6m-6 55h6"/>
 <g id="deck" class="part-selected"><rect x="95" y="100" width="350" height="22" rx="2"/></g>
 <g id="arms"><line id="arm-a" x1="147" y1="252" x2="397" y2="124"/><line id="arm-b" x1="397" y1="252" x2="147" y2="124"/><circle id="pivot" cx="272" cy="188" r="8"/></g>
 <g id="base"><rect x="95" y="250" width="350" height="21" rx="2"/></g></svg>
@@ -74,12 +75,22 @@ PROCESS = [
     ('Montáž zařízení','Montáž zvedacího zařízení v místě instalace.'),
 ]
 def process():
-    return '<section class="section light"><div class="shell"><p class="eyebrow">Zakázková výroba</p><h2>Od prvního návrhu až po realizaci</h2><ol class="timeline">' + ''.join(f'<li><h3>{name}</h3><p>{desc}</p></li>' for name, desc in PROCESS) + '</ol></div></section>'
+    icons = [
+        '<path d="M4 5h16v11H9l-5 4Z"/><path d="M8 9h8m-8 3h5"/>',
+        '<path d="m3 20 17-17v17Z"/><path d="M12 16l4-4v4Z"/>',
+        '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Zm0 9 8-4.5M12 12 4 7.5M12 12v9"/>',
+        '<path d="m14 7 3 3 4-4v4a5 5 0 0 1-6 5l-6 6a2 2 0 0 1-3-3l6-6a5 5 0 0 1 5-6l-3 1Z"/>',
+    ]
+    steps = ''.join(
+        f'<li data-reveal><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg><h3>{name}</h3><p>{desc}</p></li>'
+        for (name, desc), icon in zip(PROCESS, icons)
+    )
+    return '<section class="section light"><div class="shell"><div data-reveal><p class="eyebrow">Zakázková výroba</p><h2>Od prvního návrhu až po realizaci</h2></div><ol class="timeline">' + steps + '</ol></div></section>'
 
 def homepage():
     return '''<section class="hero"><picture><source media="(max-width: 650px)" srcset="@BASE@assets/hero-mobile.webp"><img src="@BASE@assets/hero.webp" alt="" fetchpriority="high" width="1536" height="1024"></picture><div class="hero-shade"></div><div class="hero-lines" aria-hidden="true"></div><div class="shell hero-copy"><p class="eyebrow">Zvedací technika na míru</p><h1>Zvedáme vaše<br><em>možnosti.</em></h1><p class="hero-description">Navrhujeme a vyrábíme zvedací plošiny, nákladní výtahy a manipulační techniku přesně podle vašich potřeb.</p><div class="actions"><a class="button" href="@BASE@poptavka/">Poptat řešení na míru</a><a class="button outline" href="@BASE@produkty/">Prohlédnout produkty</a></div></div><div class="shell hero-note"><span>Neoficiální ukázka redesignu</span><span>Ilustrační snímek</span></div></section>
 <div class="trust"><div class="shell"><div><strong>Od roku 1999</strong><span>Kořeny odborné praxe</span></div><div><strong>Ostrava</strong><span>Výrobní zázemí</span></div><div><strong>Výroba na míru</strong><span>Návrh, výroba a montáž</span></div><div><strong>Česko · Slovensko · Polsko</strong><span>Trhy, které firma uvádí</span></div></div></div>''' + catalog() + visualization() + process() + '''
-<section class="section light references-strip"><div class="shell section-title"><div><p class="eyebrow">Reference</p><h2>Naše realizace v praxi</h2><p>Projděte si oborové galerie na oficiálním webu společnosti.</p></div><a class="button dark-outline" href="@BASE@realizace/">Přehled realizací</a></div></section>''' + cta()
+<section class="section light references-strip"><div class="shell section-title" data-reveal><div><p class="eyebrow">Reference</p><h2>Naše realizace v praxi</h2><p>Projděte si oborové galerie na oficiálním webu společnosti.</p></div><a class="button dark-outline" href="@BASE@realizace/">Přehled realizací</a></div></section>''' + cta()
 
 def product(p):
     slug, name, _, desc, specs, use = p
