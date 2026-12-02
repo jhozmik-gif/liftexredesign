@@ -30,6 +30,13 @@ def page(route, title, description, body):
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="{base}assets/style.css?v={STYLE_VERSION}">
 <script src="{base}assets/site.js" defer></script></head><body>
+<svg class="brand-filters" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<filter id="brand-palette" color-interpolation-filters="sRGB">
+<feColorMatrix type="matrix" values="4 0 -4 0 -1  4 0 -4 0 -1  4 0 -4 0 -1  0 0 0 1 0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues=".961 1"/><feFuncG type="table" tableValues=".965 .420"/><feFuncB type="table" tableValues=".973 0"/>
+</feComponentTransfer>
+</filter></defs></svg>
 <a class="skip" href="#obsah">Přejít na obsah</a>
 <header class="header"><div class="shell header-inner">{logo}<button type="button" class="menu" aria-expanded="false" aria-controls="navigace">Menu <span aria-hidden="true">☰</span></button><nav id="navigace" aria-label="Hlavní navigace">{nav}</nav><a class="button header-cta" href="{link("poptavka")}">Poptat řešení</a></div></header>
 <main id="obsah">{body.replace("@BASE@", base)}</main>
@@ -135,7 +142,7 @@ def form():
     for field, name, kind, required in fields:
         attrs = (' data-required' if required else '') + (' min="1"' if kind == 'number' else '')
         inputs.append(f'<label>{name}{" *" if required else ""}<input id="{field}" type="{kind}"{attrs} aria-describedby="{field}-chyba"><span class="error" id="{field}-chyba"></span></label>')
-    return intro('Poptat řešení na míru','Ukázkový formulář pro zadání parametrů zdvihacího zařízení.') + f'''<section class="section light"><div class="shell form-layout"><aside><h2>Demo formuláře</h2><p>Zadejte pouze smyšlené údaje. Vyzkoušíte si kontrolu polí přímo v prohlížeči. Údaje a přílohy se nikam neodesílají ani neukládají.</p><p>Skutečnou poptávku řešte přes <a href="@BASE@kontakt/">kontakty LIFTEX PRO</a>.</p></aside>
+    return intro('Poptat řešení na míru','Ukázkový formulář pro zadání parametrů zdvihacího zařízení.') + f'''<section class="section light"><div class="shell form-layout"><aside><h2>Demo formuláře</h2><p>Zadejte pouze smyšlené údaje. Vyzkoušíte si kontrolu polí přímo v prohlížeči. Údaje a přílohy se nikam neodesílají ani neukládají.</p></aside>
 <div><noscript><p>Pro kontrolu zkušebních údajů zapněte JavaScript.</p></noscript><form id="inquiry" autocomplete="off" novalidate hidden><p>* Povinná pole</p><div class="form-grid">
 {''.join(inputs[:4])}<label class="wide">Typ zařízení *<select id="typ" data-required aria-describedby="typ-chyba"><option value="">Vyberte typ zařízení</option>{options}<option value="jine">Jiné zařízení</option></select><span class="error" id="typ-chyba"></span></label>{''.join(inputs[4:])}
 <label class="wide">Popis projektu *<textarea id="popis" rows="5" data-required aria-describedby="popis-chyba"></textarea><span class="error" id="popis-chyba"></span></label>
