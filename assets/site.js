@@ -1,5 +1,3 @@
-document.documentElement.classList.add('js');
-
 const menu = document.querySelector('.menu');
 const navigation = document.querySelector('#navigace');
 function setMenu(open) {
