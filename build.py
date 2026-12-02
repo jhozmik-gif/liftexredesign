@@ -1,4 +1,5 @@
 """Generate the static Czech LIFTEX demo. Links are portable across Pages subpaths."""
+from hashlib import sha256
 from html import escape
 import json
 from pathlib import Path
@@ -7,6 +8,7 @@ from catalog import PRODUCTS
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / 'dist'
+STYLE_VERSION = sha256((ROOT / 'assets' / 'style.css').read_bytes()).hexdigest()[:12]
 PHOTOS = json.loads((ROOT / 'photos.json').read_text(encoding='utf-8'))
 NAV = [('','Úvod'),('produkty','Produkty'),('realizace','Realizace'),('o-spolecnosti','O společnosti'),('dokumenty','Dokumenty'),('kontakt','Kontakt')]
 
@@ -26,7 +28,7 @@ def page(route, title, description, body):
 <link rel="preload" href="{base}assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{base}assets/manrope-ext.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js')</script>
-<link rel="stylesheet" href="{base}assets/style.css">
+<link rel="stylesheet" href="{base}assets/style.css?v={STYLE_VERSION}">
 <script src="{base}assets/site.js" defer></script></head><body>
 <a class="skip" href="#obsah">Přejít na obsah</a>
 <header class="header"><div class="shell header-inner">{logo}<button type="button" class="menu" aria-expanded="false" aria-controls="navigace">Menu <span aria-hidden="true">☰</span></button><nav id="navigace" aria-label="Hlavní navigace">{nav}</nav><a class="button header-cta" href="{link("poptavka")}">Poptat řešení</a></div></header>
