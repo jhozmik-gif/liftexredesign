@@ -11,7 +11,7 @@ python3 build.py
 python3 -m http.server 3000 --directory dist
 ```
 
-Otevřete `http://localhost:3000/`. Skript `build.py` generuje samostatné HTML stránky. Texty katalogu jsou v `catalog.py`. Složka `assets` obsahuje CSS, JavaScript, písmo a optimalizované obrázky. Relativní odkazy fungují v kořeni hostingu i pod `/liftex-redesign/`.
+Otevřete `http://localhost:3000/`. Skript `build.py` generuje samostatné HTML stránky. Texty katalogu jsou v `catalog.py`. Složka `assets` obsahuje CSS, JavaScript, písmo a optimalizované obrázky. Relativní odkazy fungují v kořeni hostingu i pod `/liftexredesign/`.
 
 ## Podklady a ověření
 
@@ -26,18 +26,11 @@ Otevřete `http://localhost:3000/`. Skript `build.py` generuje samostatné HTML 
 
 ## GitHub Pages
 
-1. Přihlaste GitHub CLI k účtu s právem vytvářet veřejné repozitáře. Ujistěte se, že `liftex-redesign` ještě neexistuje.
-2. V čistém checkoutu inicializujte větev `main`, proveďte počáteční commit a vytvořte nový veřejný repozitář. Při již připraveném lokálním commitu první tři příkazy vynechte.
+Zdrojový kód je v repozitáři [jhozmik-gif/liftexredesign](https://github.com/jhozmik-gif/liftexredesign).
 
-```sh
-git init -b main
-git add .
-git commit -m "Build Czech LIFTEX PRO redesign"
-gh repo create liftex-redesign --public --source=. --remote=origin --push
-```
-
-3. V **Settings → Pages → Build and deployment → Source** vyberte **GitHub Actions**. V záložce **Actions** spusťte workflow **GitHub Pages** příkazem **Run workflow**, případně ho spusťte dalším commitem do `main`.
-4. Po doběhnutí použijte adresu z výstupu kroku deploy. Zkontrolujte všechny trasy a ovládací prvky v anonymním okně na desktopu i mobilu.
+1. V **Settings → Pages → Build and deployment → Source** vyberte **GitHub Actions**.
+2. V záložce **Actions** spusťte workflow **GitHub Pages** příkazem **Run workflow**. Další změny na větvi `main` jej spustí automaticky.
+3. Po úspěšném běhu otevřete veřejnou adresu z výstupu kroku deploy. Zkontrolujte všechny trasy a ovládací prvky v anonymním okně na desktopu i mobilu.
 
 ## Budoucí ostrý provoz
 
