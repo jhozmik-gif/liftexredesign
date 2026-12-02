@@ -22,9 +22,8 @@ p{margin-top:.85rem}
 .header{position:sticky;top:0;z-index:10;background:var(--navy);color:white;border-bottom:1px solid #ffffff24;transition:box-shadow .25s}
 .header.scrolled{box-shadow:0 6px 20px #0004}
 .header-inner{min-height:77px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.brand-filters{position:absolute;pointer-events:none}
-.wordmark{display:inline-flex;align-items:center;flex-shrink:0}
-.wordmark img{display:block;width:176px;height:auto;filter:url(#brand-palette)}
+.wordmark{display:inline-flex;align-items:center;flex-shrink:0;background:transparent;padding:0}
+.wordmark img{display:block;width:176px;height:auto}
 .accent,.hero em{color:var(--orange)}
 .header nav{display:flex;align-items:center;gap:clamp(.65rem,2vw,2rem)}
 .header nav a{text-decoration:none;font-size:.88rem;font-weight:700;color:#e3e7ed;padding-block:1.6rem;position:relative;white-space:nowrap}

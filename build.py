@@ -1,4 +1,5 @@
 """Generate the static Czech LIFTEX demo. Links are portable across Pages subpaths."""
+from base64 import b64encode
 from hashlib import sha256
 from html import escape
 import json
@@ -17,26 +18,19 @@ def page(route, title, description, body):
     def link(slug):
         return base + (slug + '/' if slug else '')
     nav = ''.join(f'<a href="{link(slug)}"{" aria-current=page" if (route.split("/")[0] == slug) else ""}>{name}</a>' for slug, name in NAV)
-    logo = f'<a class="wordmark" href="{link("")}" aria-label="LIFTEX PRO, úvod"><img src="{base}assets/liftex-logo.png" alt="" width="142" height="57"></a>'
+    logo = f'<a class="wordmark" href="{link("")}" aria-label="LIFTEX PRO, úvod"><img src="{base}assets/liftex-brand.svg" alt="" width="142" height="57"></a>'
     destination = DIST / route / 'index.html'
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_text(f'''<!doctype html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{escape(title)} | LIFTEX PRO</title><meta name="description" content="{escape(description, quote=True)}"><meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#0b1420"><meta property="og:title" content="{escape(title, quote=True)} | LIFTEX PRO"><meta property="og:description" content="{escape(description, quote=True)}">
-<link rel="icon" href="{base}assets/liftex-logo.png" type="image/png">
+<link rel="icon" href="{base}assets/liftex-brand.svg" type="image/svg+xml">
 <link rel="preload" href="{base}assets/manrope.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{base}assets/manrope-ext.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="{base}assets/style.css?v={STYLE_VERSION}">
 <script src="{base}assets/site.js" defer></script></head><body>
-<svg class="brand-filters" width="0" height="0" aria-hidden="true" focusable="false"><defs>
-<filter id="brand-palette" color-interpolation-filters="sRGB">
-<feColorMatrix type="matrix" values="4 0 -4 0 -1  4 0 -4 0 -1  4 0 -4 0 -1  0 0 0 1 0"/>
-<feComponentTransfer>
-<feFuncR type="table" tableValues=".961 1"/><feFuncG type="table" tableValues=".965 .420"/><feFuncB type="table" tableValues=".973 0"/>
-</feComponentTransfer>
-</filter></defs></svg>
 <a class="skip" href="#obsah">Přejít na obsah</a>
 <header class="header"><div class="shell header-inner">{logo}<button type="button" class="menu" aria-expanded="false" aria-controls="navigace">Menu <span aria-hidden="true">☰</span></button><nav id="navigace" aria-label="Hlavní navigace">{nav}</nav><a class="button header-cta" href="{link("poptavka")}">Poptat řešení</a></div></header>
 <main id="obsah">{body.replace("@BASE@", base)}</main>
@@ -150,8 +144,24 @@ def form():
 <button class="button" id="check-inquiry" type="button">Ověřit zkušební poptávku</button><p id="result" role="status" tabindex="-1"></p>
 </form></div></div></section>'''
 
+def build_brand_logo():
+    original = b64encode((ROOT / 'assets' / 'liftex-logo.png').read_bytes()).decode('ascii')
+    logo = f'''<svg xmlns="http://www.w3.org/2000/svg" width="142" height="57" viewBox="0 0 142 57">
+<defs>
+<filter id="brand-palette" color-interpolation-filters="sRGB">
+<feColorMatrix type="matrix" values="4 0 -4 0 -1  4 0 -4 0 -1  4 0 -4 0 -1  0 0 0 1 0"/>
+<feComponentTransfer>
+<feFuncR type="table" tableValues=".961 1"/><feFuncG type="table" tableValues=".965 .420"/><feFuncB type="table" tableValues=".973 0"/>
+</feComponentTransfer>
+</filter>
+</defs>
+<image width="142" height="57" href="data:image/png;base64,{original}" filter="url(#brand-palette)"/>
+</svg>'''
+    (DIST / 'assets' / 'liftex-brand.svg').write_text(logo, encoding='utf-8')
+
 def main():
     shutil.copytree(ROOT / 'assets', DIST / 'assets', dirs_exist_ok=True)
+    build_brand_logo()
     (DIST / '.nojekyll').touch()
     page('', 'Zvedáme vaše možnosti', 'Zvedací plošiny, nákladní výtahy a manipulační technika na míru.', homepage())
     page('produkty','Produkty','Přehled zvedacích plošin, výtahů a zakázkové výroby.',intro('Produkty','Zvedací plošiny, výtahy a zakázková výroba podle požadavků konkrétního provozu.') + '<section class="section light"><div class="shell">'+cards(PRODUCTS)+'</div></section>' + cta())
