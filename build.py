@@ -1,11 +1,13 @@
 """Generate the static Czech LIFTEX demo. Links are portable across Pages subpaths."""
 from html import escape
+import json
 from pathlib import Path
 import shutil
 from catalog import PRODUCTS
 
 ROOT = Path(__file__).resolve().parent
 DIST = ROOT / 'dist'
+PHOTOS = json.loads((ROOT / 'photos.json').read_text(encoding='utf-8'))
 OFFICIAL = 'https://www.liftex.cz'
 NAV = [('','Úvod'),('produkty','Produkty'),('realizace','Realizace'),('o-spolecnosti','O společnosti'),('dokumenty','Dokumenty'),('kontakt','Kontakt')]
 
@@ -39,13 +41,24 @@ def intro(heading, description, section=None):
         crumb += f'<a href="@BASE@{section[0]}/">{section[1]}</a><span aria-hidden="true"> / </span>'
     return f'<section class="intro grid-bg"><div class="shell"><nav class="crumb" aria-label="Drobečková navigace">{crumb}<span aria-current="page">{heading}</span></nav><h1>{heading}</h1><p>{description}</p></div></section>'
 
-def photo(slug, alt):
-    return f'<img src="@BASE@assets/{slug}.webp" alt="{alt}" loading="lazy" decoding="async" width="512" height="341">'
+def photo(item):
+    stem, alt, width, height, _ = item
+    return f'<img src="@BASE@assets/{stem}-small.webp" alt="{escape(alt, quote=True)}" loading="lazy" decoding="async" width="{width}" height="{height}">'
+
+def photo_button(item):
+    stem, description, *_ = item
+    return f'<button type="button" class="photo-button" data-enlarge="@BASE@assets/{stem}.webp" aria-label="Zvětšit fotografii – {escape(description, quote=True)}">{photo(item)}<span class="zoom-label" aria-hidden="true">Zvětšit</span></button>'
+
+def photo_gallery(slug):
+    return '<div class="photo-gallery">' + ''.join(
+        f'<figure>{photo_button(item)}<figcaption>{escape(item[1])}</figcaption></figure>'
+        for item in PHOTOS[slug]
+    ) + '</div>'
 
 def cards(products):
     markup = []
     for slug, name, _, desc, specs, _ in products:
-        markup.append(f'''<article class="card"><a class="card-image" href="@BASE@produkty/{slug}/" aria-label="{name}">{photo(slug, "")}<span>Ilustrační snímek</span></a>
+        markup.append(f'''<article class="card"><a class="card-image" href="@BASE@produkty/{slug}/" aria-label="{name}">{photo(PHOTOS[slug][0])}</a>
 <div class="card-copy"><h3><a href="@BASE@produkty/{slug}/">{name}</a></h3><p>{desc}</p><small>{specs[0][0]} · {specs[0][1]}</small>
 <div class="card-actions"><a href="@BASE@produkty/{slug}/">Detail produktu<span class="sr"> – {name}</span></a><a href="@BASE@poptavka/?produkt={slug}">Poptat<span class="sr"> – {name}</span></a></div></div></article>''')
     return '<div class="cards">' + ''.join(markup) + '</div>'
@@ -88,9 +101,9 @@ def process():
     return '<section class="section light"><div class="shell"><div data-reveal><p class="eyebrow">Zakázková výroba</p><h2>Od prvního návrhu až po realizaci</h2></div><ol class="timeline">' + steps + '</ol></div></section>'
 
 def homepage():
-    return '''<section class="hero"><picture><source media="(max-width: 650px)" srcset="@BASE@assets/hero-mobile.webp"><img src="@BASE@assets/hero.webp" alt="" fetchpriority="high" width="1536" height="1024"></picture><div class="hero-shade"></div><div class="hero-lines" aria-hidden="true"></div><div class="shell hero-copy"><p class="eyebrow">Zvedací technika na míru</p><h1>Zvedáme vaše<br><em>možnosti.</em></h1><p class="hero-description">Navrhujeme a vyrábíme zvedací plošiny, nákladní výtahy a manipulační techniku přesně podle vašich potřeb.</p><div class="actions"><a class="button" href="@BASE@poptavka/">Poptat řešení na míru</a><a class="button outline" href="@BASE@produkty/">Prohlédnout produkty</a></div></div><div class="shell hero-note"><span>Neoficiální ukázka redesignu</span><span>Ilustrační snímek</span></div></section>
+    return '''<section class="hero"><picture><source media="(max-width: 650px)" srcset="@BASE@assets/hero-mobile.webp"><img src="@BASE@assets/hero.webp" alt="" fetchpriority="high" width="1024" height="576"></picture><div class="hero-shade"></div><div class="hero-lines" aria-hidden="true"></div><div class="shell hero-copy"><p class="eyebrow">Zvedací technika na míru</p><h1>Zvedáme vaše<br><em>možnosti.</em></h1><p class="hero-description">Navrhujeme a vyrábíme zvedací plošiny, nákladní výtahy a manipulační techniku přesně podle vašich potřeb.</p><div class="actions"><a class="button" href="@BASE@poptavka/">Poptat řešení na míru</a><a class="button outline" href="@BASE@produkty/">Prohlédnout produkty</a></div></div><div class="shell hero-note"><span>Neoficiální ukázka redesignu</span><span>Nůžková plošina · realizace LIFTEX PRO</span></div></section>
 <div class="trust"><div class="shell"><div><strong>Od roku 1999</strong><span>Kořeny odborné praxe</span></div><div><strong>Ostrava</strong><span>Výrobní zázemí</span></div><div><strong>Výroba na míru</strong><span>Návrh, výroba a montáž</span></div><div><strong>Česko · Slovensko · Polsko</strong><span>Trhy, které firma uvádí</span></div></div></div>''' + catalog() + visualization() + process() + '''
-<section class="section light references-strip"><div class="shell section-title" data-reveal><div><p class="eyebrow">Reference</p><h2>Naše realizace v praxi</h2><p>Projděte si oborové galerie na oficiálním webu společnosti.</p></div><a class="button dark-outline" href="@BASE@realizace/">Přehled realizací</a></div></section>''' + cta()
+<section class="section light references-strip"><div class="shell section-title" data-reveal><div><p class="eyebrow">Reference</p><h2>Naše realizace v praxi</h2><p>Prohlédněte si fotografie skutečných instalací a zakázkové výroby.</p></div><a class="button dark-outline" href="@BASE@realizace/">Přehled realizací</a></div></section>''' + cta()
 
 def product(p):
     slug, name, _, desc, specs, use = p
@@ -99,12 +112,21 @@ def product(p):
     return intro(name, desc, ('produkty','Produkty')) + f'''<section class="section light"><div class="shell detail-layout">
 <div><h2>Použití a konfigurace</h2><p>{use}</p><table><caption>Technické údaje a provedení</caption><thead><tr><th scope="col">Parametr</th><th scope="col">Údaj</th></tr></thead><tbody>{rows}</tbody></table>
 <div class="actions"><a class="button" href="@BASE@poptavka/?produkt={slug}">Poptat tento produkt</a><a href="{reference}">Zdroj údajů</a></div></div>
-<figure><button class="photo-button" type="button" data-enlarge aria-label="Zvětšit ilustrační snímek">{photo(slug, name + ' – ilustrační snímek')}</button><figcaption>Ilustrační snímek · <a href="{reference}">Oficiální galerie realizací</a></figcaption></figure></div></section>'''
+<figure>{photo_button(PHOTOS[slug][0])}<figcaption>{escape(PHOTOS[slug][0][1])}</figcaption></figure></div></section>
+<section class="section light gallery-section"><div class="shell"><div class="section-title" data-reveal><h2>Ukázky realizací</h2><a href="@BASE@realizace/{slug}/">Prohlédnout galerii oboru</a></div>{photo_gallery(slug)}</div></section>'''''''''
 
 def references():
     filters = '<button type="button" data-filter="all" aria-pressed="true">Všechny obory</button>' + ''.join(f'<button type="button" data-filter="{slug}" aria-pressed="false">{short}</button>' for slug, _, short, *_ in PRODUCTS)
-    galleries = ''.join(f'<article class="reference-card" data-category="{slug}"><button type="button" class="photo-button" data-enlarge aria-label="Zvětšit ilustrační snímek – {name}">{photo(slug, name + " – ilustrační snímek")}<span>Ilustrační snímek</span></button><div class="card-copy"><h2>{name}</h2><a href="{OFFICIAL}/reference/{slug}">Oficiální galerie realizací</a><a href="@BASE@produkty/{slug}/">Související produkt</a></div></article>' for slug, name, *_ in PRODUCTS)
-    return intro('Naše realizace v praxi','Fotografie skutečných instalací najdete v odkazovaných galeriích LIFTEX PRO. Náhledy v tomto přehledu jsou ilustrační.') + f'<section class="section light"><div class="shell"><div class="point-buttons filters" role="group" aria-label="Filtrovat realizace">{filters}</div><p id="filter-status" class="sr" aria-live="polite"></p><div class="cards">{galleries}</div></div></section>'
+    galleries = ''.join(f'''<article class="reference-card" data-category="{slug}">{photo_button(PHOTOS[slug][0])}
+<div class="card-copy"><h2>{name}</h2><a href="@BASE@realizace/{slug}/">Prohlédnout galerii<span class="sr"> – {name}</span></a><a href="@BASE@produkty/{slug}/">Související produkt<span class="sr"> – {name}</span></a></div></article>''' for slug, name, *_ in PRODUCTS)
+    return intro('Naše realizace v praxi','Fotografie skutečných instalací a zakázkové výroby z galerií LIFTEX PRO.') + f'<section class="section light"><div class="shell"><div class="point-buttons filters" role="group" aria-label="Filtrovat realizace">{filters}</div><p id="filter-status" class="sr" aria-live="polite"></p><div class="cards">{galleries}</div></div></section>'
+
+def reference_detail(item):
+    slug, name, _, description, *_ = item
+    return intro(name, description, ('realizace', 'Realizace')) + f'''<section class="section light"><div class="shell">
+<div class="section-title" data-reveal><h2>Fotografie realizací</h2><a href="{OFFICIAL}/reference/{slug}">Kompletní galerie na liftex.cz</a></div>
+{photo_gallery(slug)}<div class="actions"><a class="button" href="@BASE@produkty/{slug}/">Související produkt</a><a href="@BASE@realizace/">Přehled realizací</a></div></div></section>'''
+
 
 def form():
     options = ''.join(f'<option value="{slug}">{name}</option>' for slug, name, *_ in PRODUCTS)
@@ -128,8 +150,9 @@ def main():
     page('produkty','Produkty','Přehled zvedacích plošin, výtahů a zakázkové výroby.',intro('Produkty','Zvedací plošiny, výtahy a zakázková výroba podle požadavků konkrétního provozu.') + '<section class="section light"><div class="shell">'+cards(PRODUCTS)+'</div></section>' + cta())
     for item in PRODUCTS:
         page('produkty/' + item[0],item[1],item[3],product(item))
+        page('realizace/' + item[0],item[1] + ' – realizace',item[3],reference_detail(item))
     page('realizace','Naše realizace v praxi','Oficiální oborové galerie LIFTEX PRO a související produkty.',references())
-    page('o-spolecnosti','O společnosti','Historie a výrobní zázemí LIFTEX PRO s.r.o. v Ostravě.',intro('O společnosti','LIFTEX PRO s.r.o. navazuje na sdružení LIFTEX CZ a zajišťuje zakázkovou výrobu v Ostravě.') + f'''<section class="section light"><div class="shell editorial"><div><h2>Výroba v Ostravě</h2><p>Ve výrobních prostorách v Ostravě vznikají i rozměrnější zakázky, například nákladní nůžkové plošiny nebo ocelové konstrukce šachet.</p><h2>Historie a působnost</h2><p>Kořeny odborné praxe sahají do roku 1999, kdy budoucí jednatelé získávali zkušenosti ve výtahových firmách na Ostravsku. V roce 2007 založili sdružení LIFTEX CZ. Na něj navázala společnost LIFTEX PRO s.r.o., jejíž oficiální web uvádí zákazníky z Česka, Slovenska a Polska.</p><a href="{OFFICIAL}/o-nas/s/">Historie na oficiálním webu</a></div><figure><img src="@BASE@assets/hero-mobile.webp" alt="Ilustrační snímek průmyslové haly se zvedací plošinou" loading="lazy" width="660" height="759"><figcaption>Ilustrační snímek</figcaption></figure></div></section>''' + process() + cta())
+    page('o-spolecnosti','O společnosti','Historie a výrobní zázemí LIFTEX PRO s.r.o. v Ostravě.',intro('O společnosti','LIFTEX PRO s.r.o. navazuje na sdružení LIFTEX CZ a zajišťuje zakázkovou výrobu v Ostravě.') + f'''<section class="section light"><div class="shell editorial"><div><h2>Výroba v Ostravě</h2><p>Ve výrobních prostorách v Ostravě vznikají i rozměrnější zakázky, například nákladní nůžkové plošiny nebo ocelové konstrukce šachet.</p><h2>Historie a působnost</h2><p>Kořeny odborné praxe sahají do roku 1999, kdy budoucí jednatelé získávali zkušenosti ve výtahových firmách na Ostravsku. V roce 2007 založili sdružení LIFTEX CZ. Na něj navázala společnost LIFTEX PRO s.r.o., jejíž oficiální web uvádí zákazníky z Česka, Slovenska a Polska.</p><a href="{OFFICIAL}/o-nas/s/">Historie na oficiálním webu</a></div><figure>{photo(PHOTOS["nuzkove-plosiny"][1])}<figcaption>Nůžková plošina zapuštěná v podlaze · realizace LIFTEX PRO</figcaption></figure></div></section>''' + process() + cta())
     page('dokumenty','Dokumenty','Odkazy na veřejné dokumenty LIFTEX PRO.',intro('Dokumenty','Veřejně dostupné podklady na oficiálním webu společnosti.') + f'''<section class="section light"><div class="shell doc-list"><article><div><h2>Tahová trhací zkouška</h2><p>Závěsné řetězové šrouby M16-LL1622</p></div><a class="button dark-outline" href="{OFFICIAL}/data/uploads/file/sroub.pdf">Otevřít PDF</a></article><p><a href="{OFFICIAL}/dokumenty/s">Dokumenty na oficiálním webu</a></p></div></section>''')
     page('kontakt','Kontakt','Veřejné kontaktní údaje společnosti LIFTEX PRO s.r.o.',intro('Kontakt','Veřejné obchodní kontakty společnosti LIFTEX PRO s.r.o. v Ostravě.') + f'''<section class="section light"><div class="shell contact-layout"><article><h2>LIFTEX PRO s.r.o.</h2><address>Pohraniční 1435/86<br>703 00 Ostrava</address><a href="https://www.google.com/maps/search/?api=1&amp;query=Pohrani%C4%8Dn%C3%AD+1435%2F86%2C+Ostrava">Zobrazit na mapě</a></article><article><h2>Telefon a e-mail</h2><a href="tel:+420604408330">+420 604 408 330</a><a href="tel:+420605848858">+420 605 848 858</a><a href="mailto:martin.holub@liftex.cz">martin.holub@liftex.cz</a><a href="{OFFICIAL}/kontakt/s">Oficiální kontaktní stránka</a></article></div></section>''' + cta())
     page('poptavka','Poptat řešení na míru','Lokální ukázka poptávkového formuláře.',form())

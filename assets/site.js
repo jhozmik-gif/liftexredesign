@@ -90,7 +90,7 @@ for (const filter of filters) {
 const photos = document.querySelectorAll('[data-enlarge]');
 if (photos.length) {
   const dialog = document.createElement('dialog');
-  dialog.setAttribute('aria-label', 'Zvětšený ilustrační snímek');
+  dialog.setAttribute('aria-label', 'Zvětšená fotografie realizace');
   const close = document.createElement('button');
   close.className = 'button dark-outline';
   close.type = 'button';
@@ -102,7 +102,7 @@ if (photos.length) {
   for (const photo of photos) {
     photo.addEventListener('click', () => {
       const thumbnail = photo.querySelector('img');
-      image.src = thumbnail.currentSrc || thumbnail.src;
+      image.src = photo.dataset.enlarge;
       image.alt = thumbnail.alt;
       dialog.showModal();
     });

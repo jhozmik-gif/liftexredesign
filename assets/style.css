@@ -164,3 +164,17 @@ footer{color:#d0d9e3;background:var(--navy);padding:2rem 0}
   .timeline li:nth-child(4){transition-delay:.21s}
   .hero h1 em{display:inline-block;animation:enter .8s .09s ease-out both}
 }
+.hero picture img{object-position:center 53%;filter:saturate(.8)}
+.hero-shade{background:linear-gradient(90deg,#0b1420 0%,#0b1420f0 22%,#0b1420c9 37%,#0b142044 67%,#0b142011 100%),linear-gradient(0deg,#0b1420d9,transparent 30%)}
+.photo-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem}
+.photo-gallery .photo-button img{height:clamp(180px,23vw,300px);object-fit:contain;background:#e8ecf1}
+.gallery-section{border-top:1px solid var(--line);padding-top:3rem}
+.reference-card .photo-button img,.card-image img{object-position:center}
+.photo-button .zoom-label{left:auto;right:.7rem;bottom:.7rem}
+dialog img{max-height:calc(100dvh - 8rem)}
+@media(max-width:650px){
+  .hero picture img{height:66%;object-position:center 28%}
+  .hero-shade{background:linear-gradient(0deg,#0b1420 23%,#0b1420f5 34%,#0b142084 58%,#0b142017 88%)}
+  .photo-gallery{grid-template-columns:1fr}
+  .photo-gallery .photo-button img{height:250px}
+}
