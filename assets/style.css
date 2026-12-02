@@ -211,3 +211,7 @@ dialog img{max-height:calc(100dvh - 8rem)}
 @keyframes title-rise{from{transform:translateY(110%);opacity:.2}to{transform:none;opacity:1}}
 @keyframes panel-open{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
+
+.wordmark{background:#fff;padding:0 .45rem;border-radius:2px;flex-shrink:0}
+.wordmark img{width:142px;height:auto}
+@media(max-width:650px){.header .wordmark img{width:108px;height:auto}}
